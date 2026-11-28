@@ -836,6 +836,11 @@ manager on a different host has three ways to learn the outcome: the exit code f
 last two are what `hobees pipeline status` reads. Point `--manifest` at the shared path, or use
 `--hive`/`--thread-id` when the pipeline shares the same PostgreSQL.
 
+Values the database hands back - `numeric` columns as `Decimal`, timestamps as `datetime` - are
+rendered at one JSON boundary (`hobees.core.serialization.json_default`), so a usage total in the
+manifest stays a JSON number instead of turning into a string, and a run that already produced its
+goal cannot fail on the step that writes its own record.
+
 
 The `./artifacts` bind mount makes run outputs available on the host (worker-created files are under `artifacts/<hive>/output/`), and `./skills` persists Markdown skill files. The named `postgres_data` volume preserves providers, Bees, Hives, runs, memories, and checkpoints across container recreation and `docker compose down`. Remove the corresponding volume mappings from `compose.yaml` if persistence is not wanted. **`docker compose down -v` deletes the database volume and its contents.**
 

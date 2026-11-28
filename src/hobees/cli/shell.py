@@ -94,7 +94,10 @@ def _get_session_file(name: str) -> Path:
 
 def _save_session(name: str, data: dict) -> None:
     import json
-    _get_session_file(name).write_text(json.dumps(data, indent=2), encoding="utf-8")
+
+    from hobees.core.serialization import json_default
+
+    _get_session_file(name).write_text(json.dumps(data, indent=2, default=json_default), encoding="utf-8")
 
 
 def _load_session(name: str) -> dict | None:

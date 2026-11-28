@@ -309,6 +309,8 @@ def approvals_command(
     if as_json:
         import json
 
+        from hobees.core.serialization import json_default
+
         level, source = effective_level(new_level, interactive=sys.stdin.isatty())
         console.print(
             json.dumps(
@@ -319,6 +321,7 @@ def approvals_command(
                     "session": new_level,
                 },
                 sort_keys=True,
+                default=json_default,
             )
         )
         return

@@ -645,6 +645,7 @@ flowchart TD
 | `cli/skill_cmd.py` | Skill CRUD + assign + Markdown sync | `cmd_skill_list()`, `cmd_skill_create()`, `cmd_skill_save_last()`, `cmd_skill_assign()`, `cmd_skill_sync()` |
 | `cli/import_cmd.py` | Declarative config import (providers → bees → hives → memory → skills → assistant), collision analysis, conflict mode | `import_config()`, `analyze_config_conflicts()`, `collision_text()`, `CONFLICT_MODES` |
 | `core/pipeline_status.py` | How a pipeline learns a run ended: status to exit code, and the manifest read back | `pipeline_exit_code()`, `is_terminal()`, `manifest_entry()`, `read_manifest()`, `manifest_path_for()` |
+| `core/serialization.py` | The JSON boundary for values the database hands back (`Decimal`, `datetime`, `UUID`, `Path`), so a run can write its own record | `json_default()` |
 | `cli/pipeline_cmd.py` | `hobees pipeline status` for CI/job steps: manifest or run row, optional wait, exits with the mapped code | `cmd_pipeline_status()` |
 | `cli/reset_cmd.py` | Headless `hobees reset` presentation: plan listing, Y(es) confirmation, removal report | `reset_command()`, `print_plan()`, `_confirm_yes()` |
 | `api/app.py` | FastAPI REST + SSE endpoints | `create_app()` (FastAPI factory) |

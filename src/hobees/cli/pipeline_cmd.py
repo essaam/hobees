@@ -32,6 +32,7 @@ from hobees.core.pipeline_status import (
     pipeline_exit_code,
     read_manifest,
 )
+from hobees.core.serialization import json_default
 
 console = Console()
 
@@ -127,7 +128,7 @@ def cmd_pipeline_status(
     if output_json:
         payload = dict(entry)
         payload["exit_code"] = code
-        console.print(json.dumps(payload, indent=2), markup=False)
+        console.print(json.dumps(payload, indent=2, default=json_default), markup=False)
     else:
         mark = SUCCESS if code == 0 else (WARN if status == "running" else ERROR)
         console.print(f"{mark} status: {status} ({APP} exit code: {code})")

@@ -18,6 +18,7 @@ import tempfile
 import time
 import uuid
 from urllib.parse import urlsplit
+from decimal import Decimal
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Literal, Optional
@@ -37,6 +38,7 @@ from hobees.core.approval import (
     resolve_thread_id,
 )
 from hobees.core.container_prep import ContainerSpec
+from hobees.core.serialization import json_default
 from hobees.core.tracing import (
     EventBroker,
     HiveTraceCallbackHandler,
@@ -694,6 +696,9 @@ def _safe_jsonable(value: Any, depth: int = 0) -> Any:
         return str(value)
     if value is None or isinstance(value, (str, int, float, bool)):
         return value
+    if isinstance(value, Decimal):
+        # A `numeric` column comes back as Decimal; JSON needs a number, not a string.
+        return float(value)
     if isinstance(value, datetime):
         return value.isoformat()
     if isinstance(value, dict):
@@ -2419,9 +2424,9 @@ def create_web_app(read_only: bool = False) -> FastAPI:
             if request.action == "edit":
                 if request.args is None:
                     raise HTTPException(400, "Edited 'args' object is required when action == 'edit'.")
-                approval.final_args_json = json.dumps(request.args, sort_keys=True)
+                approval.final_args_json = json.dumps(request.args, sort_keys=True, default=json_default)
             elif request.action == "approve":
-                approval.final_args_json = json.dumps(original_args, sort_keys=True)
+                approval.final_args_json = json.dumps(original_args, sort_keys=True, default=json_default)
             else:
                 approval.final_args_json = None
                 approval.reason = request.reason or "Rejected by operator."
@@ -2693,13 +2698,13 @@ def create_web_app(read_only: bool = False) -> FastAPI:
                 seen: set[str] = set()
                 terminal_seen = False
                 for ev in _load_trace_events(thread_id):
-                    key = json.dumps(ev, sort_keys=True)
+                    key = json.dumps(ev, sort_keys=True, default=json_default)
                     if key in seen:
                         continue
                     seen.add(key)
                     if ev.get("event_type") in ("HIVE_COMPLETE", "HIVE_ERROR"):
                         terminal_seen = True
-                    yield f"data: {json.dumps(ev)}\n\n"
+                    yield f"data: {json.dumps(ev, default=json_default)}\n\n"
 
                 with session_scope() as session:
                     run_obj = session.query(Run).filter_by(thread_id=thread_id).first()
@@ -2725,10 +2730,10 @@ def create_web_app(read_only: bool = False) -> FastAPI:
                     except asyncio.TimeoutError:
                         ev = None
                     if ev is not None and ev.get("thread_id") == thread_id:
-                        key = json.dumps(ev, sort_keys=True)
+                        key = json.dumps(ev, sort_keys=True, default=json_default)
                         if key not in seen:
                             seen.add(key)
-                            yield f"data: {json.dumps(ev)}\n\n"
+                            yield f"data: {json.dumps(ev, default=json_default)}\n\n"
                         idle_since = asyncio.get_running_loop().time()
                         if ev.get("event_type") in ("HIVE_COMPLETE", "HIVE_ERROR"):
                             return
