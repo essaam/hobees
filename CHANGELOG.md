@@ -4,19 +4,13 @@ Notable project changes are recorded here. The package version is defined in
 `pyproject.toml`. Before a release, move the relevant entries from **Unreleased**
 to a heading matching that version and add the release date.
 
-## Unreleased
+## 0.1.0a6 - 2026-11-22
 
 ### Fixed
 
-- A run no longer fails on the step that writes its own record. A PostgreSQL `numeric` column
-  comes back as `Decimal` and a timestamp as `datetime`, so `run_manifest.json`, the headless
-  `--json` output, the SSE streams, the stored approval args and the CLI session file raised
-  `TypeError: Object of type Decimal is not JSON serializable` after the goal had already been
-  produced. One JSON boundary (`hobees.core.serialization.json_default`) now renders those values
-  everywhere: costs stay numbers, timestamps stay ISO strings, an unrecognisable value becomes
-  text rather than raising, and a guard test keeps the boundary applied at every site that writes
-  JSON from database values.
-
+- Fix JSON serialisation for Postgres types
+- Clean up docker sample files
+- Add dockerfile for running Wheel package built from the source code
 
 ## 0.1.0a6 - 2026-11-22
 
