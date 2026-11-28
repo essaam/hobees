@@ -23,6 +23,8 @@ from langchain_core.callbacks.base import BaseCallbackHandler
 from langchain_core.outputs import LLMResult
 from pydantic import BaseModel, Field
 
+from hobees.core.serialization import json_default
+
 logger = logging.getLogger(__name__)
 
 
@@ -134,7 +136,7 @@ def emit_trace_event(
         try:
             trace_file.parent.mkdir(parents=True, exist_ok=True)
             with trace_file.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(event.model_dump()) + "\n")
+                f.write(json.dumps(event.model_dump(), default=json_default) + "\n")
         except OSError:
             logger.exception("Could not append hive trace file %s", trace_file)
             raise
@@ -420,7 +422,7 @@ def write_run_manifest(artifacts_dir: Path, manifest_data: dict[str, Any]) -> Pa
         "last_run": manifest_data,
         "runs": existing_runs[:50],  # Keep last 50 runs in manifest
     }
-    manifest_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
+    manifest_path.write_text(json.dumps(data, indent=2, default=json_default), encoding="utf-8")
     return manifest_path
 
 

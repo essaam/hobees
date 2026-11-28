@@ -4,6 +4,13 @@ Notable project changes are recorded here. The package version is defined in
 `pyproject.toml`. Before a release, move the relevant entries from **Unreleased**
 to a heading matching that version and add the release date.
 
+## 0.1.0a6 - 2026-11-22
+
+### Fixed
+
+- Fix JSON serialisation for Postgres types
+- Clean up docker sample files
+- Add dockerfile for running Wheel package built from the source code
 
 ## 0.1.0a6 - 2026-11-22
 

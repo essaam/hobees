@@ -1,6 +1,6 @@
 [project]
 name = "hobees"
-version = "0.1.0a6"
+version = "0.1.0a7"
 description = "A CLI for creating and running teams of AI agents, with interactive shell, TUI, Web app, and repeatable headless workflows."
 requires-python = ">=3.11"
 readme = "README.md"
