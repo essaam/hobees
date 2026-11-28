@@ -17,6 +17,7 @@ from langchain_core.outputs import LLMResult
 from sqlalchemy import text
 
 from hobees.db.session import session_scope
+from hobees.core.serialization import json_default
 
 # Provider alias -> (input_cost_per_1m, output_cost_per_1m) in USD.
 _RateTable = dict[str, tuple[float, float]]
@@ -137,7 +138,7 @@ class TelemetryCallbackHandler(BaseCallbackHandler):
             output_tokens=output_tokens,
             estimated_cost_usd=estimated_cost_usd,
             latency_ms=latency_ms,
-            tool_calls=json.dumps(tool_calls) if tool_calls else "[]",
+            tool_calls=json.dumps(tool_calls, default=json_default) if tool_calls else "[]",
         )
 
     # -- internals --------------------------------------------------------

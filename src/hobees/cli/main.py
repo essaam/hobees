@@ -30,6 +30,7 @@ from hobees.cli.memory_cmd import app as memory_app
 from hobees.cli.pipeline_cmd import app as pipeline_app
 from hobees.cli.reset_cmd import reset_command
 from hobees.cli.skill_cmd import app as skill_app
+from hobees.core.serialization import json_default
 from hobees.cli.import_cmd import import_config
 
 app = typer.Typer(
@@ -636,7 +637,7 @@ def trace(
                 for run in runs
             ]
             if output_json:
-                console.print_json(json.dumps(rows))
+                console.print_json(json.dumps(rows, default=json_default))
             else:
                 table = Table(title="Recent Trace Threads")
                 table.add_column("Container")
@@ -714,7 +715,7 @@ def trace(
         "usage": usage_rows,
     }
     if output_json:
-        console.print_json(json.dumps(result))
+        console.print_json(json.dumps(result, default=json_default))
     else:
         console.print(f"[bold]Thread:[/bold] {resolved}")
         console.print(f"[bold]Status:[/bold] {result['status']}")

@@ -15,6 +15,7 @@ from datetime import datetime
 from hobees.db.analytics import summary, recent_events, active_runs, run_thread_usage, Window
 from hobees.db.session import session_scope
 from hobees.db.models import LLMProvider, Bee, Hive, Run
+from hobees.core.serialization import json_default
 
 
 class HealthResponse(BaseModel):
@@ -237,13 +238,12 @@ def create_app() -> FastAPI:
         async def event_generator():
             for _ in range(iterations):
                 events = recent_events(limit=limit)
-                serialized = []
-                for ev in events:
-                    ev_copy = dict(ev)
-                    if "created_at" in ev_copy and isinstance(ev_copy["created_at"], datetime):
-                        ev_copy["created_at"] = ev_copy["created_at"].isoformat()
-                    serialized.append(ev_copy)
-                data = json.dumps({"events": serialized, "timestamp": datetime.now().isoformat()})
+                # What the database hands back - Decimal costs, timestamps - is rendered by the
+                # JSON boundary, so a usage row cannot break the stream.
+                data = json.dumps(
+                    {"events": [dict(ev) for ev in events], "timestamp": datetime.now().isoformat()},
+                    default=json_default,
+                )
                 yield f"data: {data}\n\n"
                 if iterations > 1:
                     await asyncio.sleep(poll_interval)
@@ -337,7 +337,7 @@ def create_app() -> FastAPI:
                     except asyncio.TimeoutError:
                         event = None
                     if event is not None and event.get("thread_id") == thread_id:
-                        serialized = json.dumps(event)
+                        serialized = json.dumps(event, default=json_default)
                         if serialized not in seen_events:
                             seen_events.add(serialized)
                             yield f"data: {serialized}\n\n"

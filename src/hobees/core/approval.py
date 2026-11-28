@@ -14,6 +14,8 @@ from langchain.agents.middleware import AgentMiddleware, ToolCallRequest
 from langchain_core.messages import ToolMessage
 from langgraph.types import interrupt
 
+from hobees.core.serialization import json_default
+
 ApprovalMode = Literal["interactive", "auto", "strict", "pause"]
 ApprovalAction = Literal["approve", "edit", "reject"]
 
@@ -112,8 +114,8 @@ def record_approval_event(
                 tool_call_id=tool_call_id,
                 approval_mode=approval_mode,
                 decision=decision,
-                original_args_json=json.dumps(original_args or {}, sort_keys=True),
-                final_args_json=json.dumps(final_args, sort_keys=True) if final_args is not None else None,
+                original_args_json=json.dumps(original_args or {}, sort_keys=True, default=json_default),
+                final_args_json=json.dumps(final_args, sort_keys=True, default=json_default) if final_args is not None else None,
                 reason=reason,
                 requested_at=requested_at,
                 resolved_at=resolved_at,

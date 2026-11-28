@@ -355,6 +355,8 @@ def cmd_hive_run(
     import json
     import sys
     import uuid
+
+    from hobees.core.serialization import json_default
     import asyncio
     from datetime import datetime, timezone
     from pathlib import Path
@@ -704,7 +706,7 @@ def cmd_hive_run(
     write_run_manifest(art_path, manifest_data)
 
     if output_json:
-        console.print(json.dumps(manifest_data, indent=2), markup=False)
+        console.print(json.dumps(manifest_data, indent=2, default=json_default), markup=False)
     elif not quiet:
         if error_msg:
             console.print(f"\n{ERROR} Hive run failed: {error_msg}")
